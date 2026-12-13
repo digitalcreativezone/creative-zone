@@ -180,6 +180,19 @@ footer{padding-block:36px 44px;color:var(--muted);font-size:13px;font-family:var
 .dcz .in .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
 .dcz .in .row em{font-style:normal;font-family:var(--f-mono);font-size:11.5px;padding:3px 9px;border-radius:6px;background:#161e38;color:#aab6ff}
 @media (max-width:860px){.official{grid-template-columns:minmax(0,1fr);padding:24px;gap:24px}}
+.contact{grid-template-columns:.9fr 1.1fr;align-items:start}
+.inq{display:grid;gap:6px;color-scheme:dark;min-width:0}
+.inq label{font-size:13px;color:#aab3d4;margin-top:8px}
+.inq input,.inq select,.inq textarea{width:100%;font:inherit;font-size:15px;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px 12px}
+.inq textarea{resize:vertical}
+.inq #qOut{background:rgba(0,0,0,.25);color:#d9def2}
+.inq input::placeholder,.inq textarea::placeholder{color:#7f89ad}
+.inq-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px}
+.inq-status{font-size:13px;color:#7ee0a8}
+.mailrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:26px!important;font-size:15px}
+.mailrow span{color:#aab3d4;width:100%;font-size:13px}
+.mailrow a{color:#fff;word-break:break-all}
+.copy-mini{font:600 12.5px var(--f-body);color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:5px 12px;cursor:pointer}
 /* viewer */
 html.lock{overflow:hidden}
 [hidden]{display:none!important}
@@ -258,7 +271,7 @@ html.lock{overflow:hidden}
       <div class="sec-head">
         <p class="kicker">Selected work</p>
         <h2>Sample websites I designed</h2>
-        <p>These are sample projects that show my style and what I can build. Click a screenshot to open the full website right here.</p>
+        <p>These are sample projects I built to show my style. They are not paid client work. Click a screenshot to open the full website right here.</p>
       </div>
 
       <article class="feat" data-site="bytefix" data-title="ByteFix Solutions">
@@ -417,9 +430,33 @@ html.lock{overflow:hidden}
       <div class="contact">
         <div>
           <h2>Need a website?</h2>
-          <p>Tell me what your business does and what you want the site to do. I will reply with a plan and a price.</p>
+          <p>Tell me what your business does and what you want the site to do. Fill in the form, copy the message, and send it to me in a Reddit chat. I will reply with a plan and a price.</p>
+          <a class="btn primary" style="margin-top:22px" href="https://www.reddit.com/user/digitalcreative_zone/" target="_blank" rel="noopener">Open my Reddit profile</a>
+          <p class="mailrow"><span>Or email me</span><a href="mailto:sourajyotidebnath57@gmail.com">sourajyotidebnath57@gmail.com</a><button type="button" class="copy-mini" id="mailCopy">Copy</button></p>
         </div>
-        <div class="how"><b>How to reach me</b>Send me a chat request or private message on Reddit. Mention the type of site you need.<a class="btn primary" style="display:block;text-align:center;margin-top:16px" href="https://www.reddit.com/user/digitalcreative_zone/" target="_blank" rel="noopener">Message u/digitalcreative_zone</a></div>
+        <form class="inq" id="inq" novalidate>
+          <label for="qName">Your name</label>
+          <input id="qName" type="text" autocomplete="name" placeholder="Your name">
+          <label for="qType">Type of website</label>
+          <select id="qType">
+            <option>Business website</option>
+            <option>Online shop or catalogue</option>
+            <option>School or organisation portal</option>
+            <option>Login and admin panel</option>
+            <option>Redesign of my current site</option>
+            <option>Something else</option>
+          </select>
+          <label for="qBudget">Budget (optional)</label>
+          <input id="qBudget" type="text" placeholder="For example ₹5,000 or $100">
+          <label for="qNote">What do you need?</label>
+          <textarea id="qNote" rows="3" placeholder="A few lines about your business and the pages you want"></textarea>
+          <label for="qOut">Your message, ready to send</label>
+          <textarea id="qOut" rows="6" readonly></textarea>
+          <div class="inq-actions">
+            <button type="button" class="btn primary" id="qCopy">Copy message</button>
+            <span class="inq-status" id="qStatus" role="status"></span>
+          </div>
+        </form>
       </div>
     </section>
   </main>
@@ -498,6 +535,30 @@ html.lock{overflow:hidden}
   document.getElementById('vDesk').addEventListener('click',function(){setMode(false);});
   document.getElementById('vMob').addEventListener('click',function(){setMode(true);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!V.hidden)closeSite();});
+  /* inquiry message builder */
+  var qn=document.getElementById('qName'),qt=document.getElementById('qType'),qb=document.getElementById('qBudget'),qd=document.getElementById('qNote'),qo=document.getElementById('qOut'),qs=document.getElementById('qStatus');
+  function build(){
+    var who=qn.value.trim(),lines=['Hi Sourajyoti,','','I found your portfolio on Reddit.'+(who?' My name is '+who+'.':''),'','I am looking for: '+qt.value+'.'];
+    if(qb.value.trim())lines.push('My budget: '+qb.value.trim()+'.');
+    if(qd.value.trim()){lines.push('','About my project:',qd.value.trim());}
+    lines.push('','Please reply with a plan and a price. Thank you.');
+    qo.value=lines.join('\n');
+  }
+  [qn,qt,qb,qd].forEach(function(el){el.addEventListener('input',build);el.addEventListener('change',build);});
+  build();
+  document.getElementById('inq').addEventListener('submit',function(e){e.preventDefault();});
+  document.getElementById('qCopy').addEventListener('click',function(){
+    function ok(){qs.textContent='Copied. Paste it into a Reddit chat with me.';}
+    function fallback(){qo.focus();qo.select();qs.textContent='Press Ctrl+C (or Copy) to copy the selected text.';}
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(qo.value).then(ok,fallback);}else{fallback();} }catch(err){fallback();}
+  });
+  var mc=document.getElementById('mailCopy');
+  mc.addEventListener('click',function(){
+    var addr='sourajyotidebnath57@gmail.com';
+    function ok(){mc.textContent='Copied';setTimeout(function(){mc.textContent='Copy';},1800);}
+    function fb(){var r=document.createRange();r.selectNodeContents(mc.previousSibling);var s=getSelection();s.removeAllRanges();s.addRange(r);mc.textContent='Select and copy';}
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(addr).then(ok,fb);}else{fb();} }catch(e){fb();}
+  });
   /* typing headline */
   var typed=document.getElementById('typed');
   if(typed&&!reduce){
